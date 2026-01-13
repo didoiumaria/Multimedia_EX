@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Determine geolocation</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+        <style>
+            #map{
+                height:300px;
+                margin:2px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container mt-4">
+            <div class="row g-2 mb-3">
+
+                <div class="col-lg-5 col-md-5 col-sm-5">
+                    <input id="input1"
+                            type="number"
+                            class="form-control"
+                            placeholder="latitude">
+                    <div class="invalid-feedback">The number should be decimal</div>
+                </div>
+
+                
+                <div class="col-lg-5 col-md-5 col-sm-5">
+                    <input id="input2"
+                            type="number"
+                            class="form-control"
+                            placeholder="longitude">
+                    <div class="invalid-feedback">The number should be decimal</div>
+                </div>
+
+
+                <div class="col-lg-2 col-md-2 col-sm-2">
+                    <button id="button"
+                            class="btn btn-primary">Calculate distance</button>
+                </div>
+
+            </div>
+
+            <div id="map"></div>
+
+        </div>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        <script>
+            const input1=document.getElementById('input1');
+            const input2=document.getElementById('input2');
+            const button=document.getElementById('button');
+
+            let map;
+            let currentMarker;
+            let locationMarker;
+
+            if(!map){
+                map=L.map('map');
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+        }
+
+            button.addEventListener('click',()=>{
+
+                //request geolocation
+                if(navigator.geolocation){
+                    navigator.geolocation.getCurrentPosition(onLocationSuccess,onLocationFailure);
+                }else{
+                    alert("geolocation not suported");
+                }
+            });
+
+            function onLocationSuccess(position){
+                const currentLat=position.coords.latitude;
+                const currentLng=position.current.longitude;
+
+                const targetLat=parseInt(input1.value);
+                const targetLng=parseInt(input2.value);
+
+                if(isNaN(targetLat)||isNan(tarhetLng)){
+                    alert("enter valid numbers");
+                    return;
+                }
+                // Remove old markers 
+                if (currentMarker) map.removeLayer(currentMarker); 
+                if (locationMarker) map.removeLayer(locationMarker); // Add markers
+
+                currentMarker = L.marker([currentLat, currentLng]).addTo(map) .bindPopup("Your current location").openPopup();
+                 locationMarker = L.marker([targetLat, targetLng]).addTo(map) .bindPopup("Target location").openPopup();
+
+
+                 // Zoom to fit both points const 
+                 bounds = L.latLngBounds([ [currentLat, currentLng], [targetLat, targetLng] ]); map.fitBounds(bounds);
+
+                 const currentPoint = L.latLng(currentLat, currentLng); 
+                 const targetPoint = L.latLng(targetLat, targetLng); 
+                 const distance = currentPoint.distanceTo(targetPoint);
+
+            }
+            function onLocationFailure(error) { alert("Unable to retrieve your location."); }
+
+        </script>
+    </body>
+</html>

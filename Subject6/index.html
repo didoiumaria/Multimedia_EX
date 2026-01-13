@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Canvas drawing animation app</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <style>
+    canvas{
+        border:1px solid #ccc;
+        display:block;
+        margin:0 auto;
+        background-color: white;
+    }
+  </style>
+    </head>
+
+    <body>
+        <div class="container mt-4">
+            <div class="row g-2 mb-3">
+                
+                <!--Textbox1-->
+                <div class="col-lg-4 col-md-3 col-sm-2">
+                    <input id="input1"
+                            type="number"
+                            class="form-control"
+                            placeholder="RGB(0-255)">
+                     <div class="invalid-feedback">The number must be between 0 and 255</div>       
+                </div>
+
+                <!--Textbox2-->
+                <div class="col-lg-4 col-md-3 col-sm-2">
+                    <input id="input2"
+                            type="number"
+                            class="form-control"
+                            placeholder="RGB(0-255)">
+                    <div class="invalid-feedback">The number must be between 0 and 255</div>
+                </div>
+
+                <!--Textbox3-->
+                <div class="col-lg-4 col-md-3 col-sm-2">
+                    <input id="input3"
+                            type="number"
+                            class="form-control"
+                            placeholder="RGB(0-255)">
+                    <div class="invalid-feedback">The number must be between 0 and 255</div>        
+                </div>
+
+                <!--Button-->
+                <div class="col-lg-2 col-md-3 col-sm-4">
+                <button id="drawRectangle"
+                        class="btn btn-primary">Draw rectangle</button>
+                </div>
+                
+                <!--Canvas-->
+                <canvas id="drawingCanvas"
+                        width="800"
+                        height="600">
+                </canvas>
+            </div>
+        <script>
+
+            let val1, val2, val3;
+            let intervalId;
+
+
+            const input1=document.getElementById('input1');
+            const input2=document.getElementById('input2');
+            const input3=document.getElementById('input3');
+            const button=document.getElementById('drawRectangle');
+            const canvas=document.getElementById('drawingCanvas');
+            const context=canvas.getContext('2d');
+
+            function validateInput(input){
+                const value=parseInt(input.value);
+                input.classList.remove('is-invalid');
+                if(isNaN(value)||value<0||value>255){
+                input.classList.add('is-invalid');
+                return null;
+
+                }
+                return value;
+               
+            }
+
+            button.addEventListener('click',()=>{
+                    val1=validateInput(input1);
+                    val2=validateInput(input2);
+                    val3=validateInput(input3);
+
+                    if(val1==null||val2==null||val3==null)
+                    return;
+
+                    //clear canvas
+                    context.clearRect(0,0,canvas.width,canvas.height);
+                    
+                    //centered rectangle position
+                    const rectX=(canvas.width-400)/2;//universal formula for centering shape
+                    const rectY=(canvas.height-200)/2;
+
+
+                    //draw the rectangle
+                    context.fillStyle = `rgb(${val1},${val2},${val3})`;
+                    context.fillRect(rectX,rectY, 400,200);
+
+                    context.strokeStyle = "black";
+                    context.strokeRect(rectX,rectY,400,200);
+                    
+            });
+
+            intervalId=setInterval(()=>{
+                // RED increases by 1
+                val1++;
+                if(val1>255){
+                    val1=0;
+                }
+
+                // GREEN decreases by 1
+                val2--;
+                if(val2<0)
+                {
+                    val2=255;
+                }
+
+                // BLUE = |red - green|
+                if(val1<val2){
+                    val3=val2-val1;
+                }else{
+                    val3=val1-val2;
+                }
+
+                // compute additive inverse background color 
+                const bgR = 255 - val1; 
+                const bgG = 255 - val2; 
+                const bgB = 255 - val3;
+
+                //rest of the canvas
+                context.fillStyle = `rgb(${bgR}, ${bgG}, ${bgB})`; 
+                context.clearRect(0, 0, canvas.width, canvas.height); 
+
+                // draw centered rectangle
+                const rectX = (canvas.width - 400) / 2; 
+                const rectY = (canvas.height - 200) / 2; 
+
+                context.fillStyle = `rgb(${val1}, ${val2}, ${val3})`; 
+                context.fillRect(rectX, rectY, 400, 200); 
+
+                context.strokeStyle = "black"; 
+                context.strokeRect(rectX, rectY, 400, 200);
+            },50);
+
+        </script>
+        </div>
+
+    </body>
+</html>

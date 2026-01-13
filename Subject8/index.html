@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Moving square</title>
+
+        <style>
+            canvas{
+                width: 800px;
+                height:600px;
+                margin:auto;
+                display:block;
+                background-color:#87CEFA;
+            }
+        </style>
+    </head>
+
+<body>
+    <div class="container mt-4">
+        <div class="row g-3 mb-2">
+        </div>
+            <canvas id="canvas"
+                    width=800
+                    height=600></canvas>
+         </div>
+    <script>
+     const canvas=document.getElementById('canvas');
+     const context=canvas.getContext('2d');
+
+     //draw 9x9 square in top left
+     let x=0;
+     let y=0;
+     const size = 9; let dx = 2; // horizontal speed 
+     let dy = 2; // vertical speed 
+     let moving = false;
+
+     function drawSquare(){
+        context.clearRect(0,0,canvas.width,canvas.height);
+        context.fillStyle = "blue";
+        context.fillRect(x,y, 9,9);
+     }
+     
+    //when pressing the spaceKey the square should move yowords buttom right
+    //when colidin with the margin of the canvas i should change directios
+    function animate(){
+        if(moving){
+            x=x+dx;
+            y=y+dy;
+
+            //bounce on canvas edges
+            if(x+size>=canvas.width||x<=0){
+                dx=-dx;
+            }
+            if(y+size>=canvas.height||y<=0){
+                dy=-dy;
+            }
+        }
+        drawSquare();
+        requestAnimationFrame(animate);
+    }
+
+    //start animation loop
+    animate();
+    //listen for the space key
+    document.addEventListener('keydown',function(e){
+        if(e.code==='Space'){
+            moving=true;
+        }
+    });
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Geolocation Distance Map</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    #map { height: 400px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container mt-4">
+    <div class="row g-2 mb-3">
+      <div class="col-lg-5 col-md-4 col-sm-4">
+        <input id="lngInput" type="number" step="any" min="-180" max="180" class="form-control" placeholder="Longitude (-180 to 180)">
+      </div>
+      <div class="col-lg-5 col-md-4 col-sm-4">
+        <input id="latInput" type="number" step="any" min="-90" max="90" class="form-control" placeholder="Latitude (-90 to 90)">
+      </div>
+      <div class="col-lg-2 col-md-4 col-sm-4">
+        <button id="locateBtn" class="btn btn-primary w-100">Locate & Measure</button>
+      </div>
+    </div>
+    <div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const lngInput = document.getElementById('lngInput');
+const latInput = document.getElementById('latInput');
+const locateBtn = document.getElementById('locateBtn');
+const map = L.map('map').setView([0, 0], 2);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+let currentMarker, targetMarker, line;
+
+locateBtn.addEventListener('click', () => {
+  const lng = parseFloat(lngInput.value);
+  const lat = parseFloat(latInput.value);
+
+  if (isNaN(lng) || lng < -180 || lng > 180 || isNaN(lat) || lat < -90 || lat > 90) {
+    alert("Please enter valid coordinates.");
+    return;
+  }
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const currentLat = pos.coords.latitude;
+      const currentLng = pos.coords.longitude;
+
+      const currentPoint = L.latLng(currentLat, currentLng);
+      const targetPoint = L.latLng(lat, lng);
+      const distance = currentPoint.distanceTo(targetPoint); // in meters
+
+      if (currentMarker) map.removeLayer(currentMarker);
+      currentMarker = L.marker(currentPoint).addTo(map).bindPopup("Current Location").openPopup();
+
+      setTimeout(() => {
+        if (targetMarker) map.removeLayer(targetMarker);
+        targetMarker = L.marker(targetPoint).addTo(map).bindPopup("Target Location").openPopup();
+      }, distance);
+
+      setTimeout(() => {
+        if (line) map.removeLayer(line);
+        line = L.polyline([currentPoint, targetPoint], { color: 'purple' }).addTo(map);
+        map.fitBounds([currentPoint, targetPoint]);
+      }, distance * 2);
+
+    }, () => {
+      alert("Unable to retrieve your location.");
+    });
+  } else {
+    alert("Geolocation not supported.");
+  }
+});
+</script>
+</body>
+</html>

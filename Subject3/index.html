@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Centered squares</title>
+        
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    
+        <style>
+            canvas{
+                width:600px;
+                height:600px;
+                border:2px solid green;
+                margin:auto;
+                display:block;
+
+            }
+        </style>
+
+    </head>
+    <body>
+        <div class="container mt-4">
+            <div class="row g-2 mb-3">
+                <!--Text input-->
+                <div class="col-lg-9 col-md-6 col-sm-12">
+                    <input id="input"
+                        type="number"
+                        class="form-control"
+                        placeholder="Size(1-10)">
+                    <div class="invalid-feedback">The numbers should be between 1 and 10</div>
+                </div>
+
+                <!--Button-->
+                <div class="col-lg-3 col-md-6 col-sm-12">
+                    <button id="button"
+                            class="btn btn-danger">Draw square</button>
+                </div>
+
+            </div>
+             <!--Canvas-->
+                <canvas id="canvas"
+                        width="600"
+                        height="600"></canvas>
+
+             <span id="alert" class="alert alert-danger d-none" role="alert">Invalid input</span>
+        </div>
+        <script>
+            const input=document.getElementById('input');
+            const button=document.getElementById('button');
+            const alert=document.getElementById('alert');
+            const canvas=document.getElementById('canvas');
+            const context=canvas.getContext('2d');
+
+            function validateInput(input){
+                const value=parseInt(input.value);
+                input.classList.remove('is-invalid');
+                if(isNaN(value)||value<1||value>10){
+                    input.classList.add('is-invalid');
+                    return null;
+                }
+                return value;
+            }
+
+            button.addEventListener('click',()=>{
+                const val=validateInput(input);
+                if(val==null){
+                    alert.classList.remove('d-none');
+                    return;
+                }else{
+                    alert.classList.add('d-none');
+                    drawSquares(val);
+                }
+                
+            });
+
+            function drawSquares(count){
+
+                context.clearRect(0,0,canvas.width,canvas.height);
+                const colors=['red','yellow','green','blue','purple','magenta'];
+                        //!!! x and why are top left corner
+               
+                for(let i=count;i>=1;i--){
+                    const size=i*20;
+                    const color=colors[(i-1)%colors.length];
+
+                    const x=(canvas.width-size)/2;
+                    const y=(canvas.height-size)/2;
+                    context.fillStyle=color;
+                    context.fillRect(x,y, size,size);
+                    //context.strokeStyle = color;
+                    //context.strokeRect(x,y, canvas.width,canvas.height);
+                    
+
+                }
+
+            }
+        </script>
+    </body>
+</html>

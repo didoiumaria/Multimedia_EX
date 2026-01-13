@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shape Drawer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    canvas {
+      width: 800px;
+      height: 800px;
+      border: 1px solid black;
+      display: block;
+      margin: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-4">
+    <div class="row g-2 mb-3">
+      <div class="col-md-6 col-sm-3">
+        <input id="inputValue" type="number" min="1" class="form-control" placeholder="Enter a positive number">
+      </div>
+      <div class="col-md-2 col-sm-3">
+        <button class="btn btn-primary w-100" onclick="drawShape('square')">Square</button>
+      </div>
+      <div class="col-md-2 col-sm-3">
+        <button class="btn btn-primary w-100" onclick="drawShape('circle')">Circle</button>
+      </div>
+      <div class="col-md-2 col-sm-3">
+        <button class="btn btn-primary w-100" onclick="drawShape('line')">Line</button>
+      </div>
+    </div>
+    <canvas id="canvas" width="800" height="800"></canvas>
+  </div>
+<script>
+const input = document.getElementById('inputValue');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function speak(message) {
+  const synth = window.speechSynthesis;
+  const utter = new SpeechSynthesisUtterance(message);
+  synth.speak(utter);
+}
+
+function drawShape(shape) {
+  const value = parseFloat(input.value);
+  if (isNaN(value) || value <= 0) {
+    speak("Please input value");
+    return;
+  }
+
+  speak(`I will draw a new ${shape}`);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+
+  if (shape === 'square') {
+    ctx.fillStyle = "green";
+    ctx.fillRect(centerX - value / 2, centerY - value / 2, value, value);
+  }
+
+  if (shape === 'circle') {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, value, 0, 2 * Math.PI);
+    ctx.fillStyle = "pink";
+    ctx.fill();
+  }
+
+  if (shape === 'line') {
+    ctx.beginPath();
+    ctx.moveTo(canvas.width, 0); // top-right
+    ctx.lineTo(centerX, canvas.height); // bottom-center
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = value;
+    ctx.setLineDash([10, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]); // reset
+  }
+}
+</script>
+</body>
+</html>

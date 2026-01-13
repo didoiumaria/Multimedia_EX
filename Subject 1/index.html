@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+    <meta charset="UTF-8">
+    <title>Leaflet Bootstrap App</title>
+
+    <!--Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!--Leaflet-->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <style>
+        #map{
+            height:400px;
+        }
+    </style>
+</head>   
+<body>
+     <div class="container mt-4">
+    <div class="row g-2 mb-3">
+        
+        <!--Textbox 1 (latitude)-->
+        <div class="col-xl-4 col-md-3 col-sm-6">
+            <input 
+            id="lat"
+            type="number"
+            class="form-control"
+            placeholder="Latitude(-90 to 90)">
+        <div class="invalid-feedback">
+            Latitude must be between -90 and 90.
+        </div>    
+        </div>
+
+        <!--Textbox 2 (longitude)-->
+        <div class="col-xl-4 col-md-3 col-sm-3">
+            <input
+            id="lng"
+            type="number"
+            class="form-control"
+            placeholder="Longitude(-180 to 180)">
+        <div class="invalid-feedback">
+            Longitude must be between -180 and 180.
+        </div>    
+        </div>
+
+        <!--button-->
+        <div class="col-xl-2 col-md-3 col-sm-2">
+            <button id="showMap" class="btn btn-primary w-100">
+                Show map
+            </button>
+        </div>
+
+
+    </div>
+    <div id="map" class="border"></div>
+ </div>
+
+ <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+let map=null;
+const latInput=document.getElementById('lat');
+const lngInput=document.getElementById('lng');
+const button=document.getElementById('showMap');
+
+button.addEventListener('click',function(){
+    const lat=parseFloat(latInput.value);
+    const lng=parseFloat(lngInput.value);
+
+    let valid=true;
+
+    //clear previous inputs
+    latInput.classList.remove('is-invalid');
+    lngInput.classList.remove('is-invalid');
+
+    //validate latitude
+    if(isNaN(lat)|| lat< -90 || lat>90){
+        latInput.classList.add('is-invalid');
+        valid=false;
+    }
+
+    //validate logitude
+    if(isNaN(lng)|| lng<-180 ||lng>180){
+        lngInput.classList.add('is-invalid');
+        valid=false;
+    }
+    if(!valid){
+        return;
+    }
+
+    //if valid->initialize or update map
+    if(!map){
+        map=L.map('map').setView([lat,lng],12);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+    }else {
+        map.setView([lat,lng],12);
+    }
+
+});
+</script>
+</body>
+</html>

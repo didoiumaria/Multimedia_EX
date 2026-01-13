@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Equador circles</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    
+    <!-- Leaflet CSS --> 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+        <style>
+            #map{
+                height:500px;
+                margin:20px auto;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container mt-4">
+            <div class="row g-2 mb-3">
+
+                <!--Textbox-->
+                <div class="col-lg-4 col-md-3 col-sm-2">
+                    <input id="input1"
+                        type="number"
+                        class="form-control"
+                        placeholder="Size(1-10)">
+                        <div class="invalid-feedback">The input should be between 1 and 10</div>
+
+                </div>
+                <!--Button-->
+                <div class="col-lg-2 col-md-5 col-sm-3">
+                    <button id="disableButton"
+                    class="btn btn-primary">Disable button</button>
+                </div>
+            </div>
+
+            <!-- Map container -->
+              <div id="map"></div>
+        </div>
+        <!-- Leaflet JS -->
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+        <script>
+            const input1=document.getElementById('input1');
+            const button=document.getElementById('disableButton');
+
+            let map; // Leaflet map instance
+            let userMarker, equatorMarker, equatorLine, connectionLine;
+
+            function validateInput(input){
+                const value=parseInt(input.value);
+                input.classList.remove('is-invalid');
+                if(isNaN(value)||value<1||value>10){
+                    input.classList.add('is-invalid');
+                    return null;
+                }
+                return value;
+            }
+
+            button.addEventListener('click',()=>{
+            const val1=validateInput(input1);
+        
+
+             if(val1==null)
+                return;
+            // Disable input and button
+            button.disabled = true;
+            input1.disabled=true;
+
+            
+            button.classList.remove('btn-primary');
+            button.classList.add('btn-success');
+
+            //request geolocation
+                if(navigator.geolocation){
+                    navigator.geolocation.getCurrentPosition(onLocationSucces,onLocationFailure);
+
+                }else{
+                    alert("geolocation is not supported");
+                }
+
+            });
+
+            function onLocationSucces(position){
+                const userLat=position.coords.latitude;
+                const userLng=position.coords.longitude;
+                //initialize map if not already created
+                if(!map){
+                    map=L.map('map');
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                    }).addTo(map);
+                }
+               
+                // Clear previous layers if any
+            if(userMarker)
+                    map.removeLayer(userMarker);
+             if (equatorMarker) map.removeLayer(equatorMarker);
+            if (equatorLine) map.removeLayer(equatorLine);
+            if (connectionLine) map.removeLayer(connectionLine);
+
+            //circle marker at user s location
+            userMarker=L.circleMarker([userLat,userLng],{
+                radius:8,
+                color:'red',
+                fillColor:'red',
+                fillOpacity:0.7
+
+            }).addTo(map);
+
+            //same longitude latitude=0
+            equatorMarker=L.circleMarker([0,userLng],{
+                radius: 8,
+                color: 'blue',
+                fillColor: 'blue',
+                fillOpacity: 0.7
+            }).addTo(map);
+            
+            //equator line
+            equatorLine=L.polyline([[0,-180],[0,180]],{color:'green'}).addTo(map);
+            //line between the 2 markers
+            connectionLine=L.polyline([[userLat,userLng],[0,userLng]],{color:'blue'}).addTo(map);
+
+            // Fit view to the Equator line bounds
+            map.fitBounds(equatorLine.getBounds());
+            }
+            function onLocationFailure(error){
+                alert("could not get you loccation"+error.message);
+            }
+
+        </script>
+    </body>
+    </html>

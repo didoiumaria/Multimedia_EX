@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title> Canvas drawing app</title>
+
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+   <style>
+    canvas{
+        border:1px solid #ccc;
+        display: block;
+        margin:0 auto;
+    }
+   </style>
+</head>
+
+<body>
+    <div class="container mt-4">
+        <div class="row g-2 mb-3">
+
+            <!--Textbox 1-->
+            <div class="col-lg-4 col-md-3 col-sm-2">
+                <input id="input1"
+                type="number"
+                class="form-control"
+                placeholder="Size(5-10)">
+                <div class="invalid-feedback">Value must be between 5 and 10</div>
+
+            </div>
+
+            <!--Textbox 2-->
+            <div class="col-lg-4 col-md-3 col-sm-2">
+                <input id="input2"
+                        type="number"
+                        class="form-control"
+                        placeholder="Size(5-10)">
+                <div class="invalid-feedback">Value must be between 5 and 10</div>        
+            </div>
+
+           <!--Textbox 3-->
+           <div class="col-lg-4 col-md-3 col-sm-2">
+            <input id="input3"
+            type="number"
+            class="form-control"
+            placeholder="Size(5-10)">
+            <div class="invalid-feedback">Value must be between 5 and 10</div>
+           </div> 
+
+           <!--Button-->
+           <div class="col-lg-2 col-md-3 col-sm-7">
+            <button id="resizeCanvas"
+            class="btn btn-primary w-100">Resize Canvas</button>
+           </div>
+
+        </div>
+        <!--Canvas-->
+        <canvas id="drawingCanvas" 
+                width="500"
+                height="500"></canvas>
+
+    </div>
+
+<script>
+    const input1=document.getElementById('input1');
+    const input2=document.getElementById('input2');
+    const input3=document.getElementById('input3');
+    const button=document.getElementById('resizeCanvas');
+    const canvas=document.getElementById('drawingCanvas');
+    const context=canvas.getContext('2d');
+
+    function validateInput(input){
+        const value=parseInt(input.value);
+        input.classList.remove('is-invalid');
+        if(isNaN(value)|| value<5||value>10){
+            input.classList.add('is-invalid');
+            return null;
+        }
+        return value;
+    }
+
+
+
+    button.addEventListener('click',()=>{
+        const val1=validateInput(input1);
+        const val2=validateInput(input2);
+        const val3=validateInput(input3);
+
+        if(val1==null || val2==null ||val3==null)
+        return;
+
+        //Resize canvas
+        const size=val1*100;
+        canvas.width=size;
+        canvas.height=size;
+        context.clearRect(0,0,canvas.width,canvas.height);
+    });
+
+    //draw the circle
+    //e is the event object that contains all info about the click
+    canvas.addEventListener('click',(e)=>{
+        const val2=validateInput(input2);
+        if(val2==null)
+        return;
+
+        //return position and size of the canvas on screen
+        const rect=canvas.getBoundingClientRect();
+
+        //exact position of the click inside the canvas
+        // mouse position on the screen at the moment of the click
+        //e.clientX → horizontal position (in pixels)
+        const x=e.clientX-rect.left;
+        const y=e.clientY-rect.top;
+        const radius=val2*5;
+
+        const randomColor = `rgb(${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)}, ${Math.floor(Math.random()*256)})`;
+
+        context.beginPath();
+        context.arc(x,y,radius,0,2*Math.PI);
+        context.fillStyle=randomColor;
+        context.fill();
+        context.strokeStyle='blue';
+        context.stroke();
+    });
+</script>
+
+</body>
+</html>
